@@ -4,12 +4,14 @@
   import Library from './lib/views/Library.svelte';
   import Settings from './lib/views/Settings.svelte';
   import { activeView } from './lib/stores/view';
+  import { initializeLibrary } from './lib/stores/library';
   import { initializeSettings } from './lib/stores/settings';
   import { initializeTheme } from './lib/stores/theme';
 
   onMount(() => {
     void initializeTheme();
     void initializeSettings();
+    void initializeLibrary();
   });
 </script>
 

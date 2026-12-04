@@ -95,7 +95,7 @@
       </button>
     </div>
 
-    <p class="hint">The scanner arrives in the next milestone; for now the folder is only saved.</p>
+    <p class="hint">After choosing a folder, open Library and scan it to build your library.</p>
   </section>
 </section>
 
