@@ -1,12 +1,18 @@
 <script lang="ts">
   import Sidebar from './lib/components/Sidebar.svelte';
   import Library from './lib/views/Library.svelte';
+  import Settings from './lib/views/Settings.svelte';
+  import { activeView } from './lib/stores/view';
 </script>
 
 <div class="app">
   <Sidebar />
   <main class="main" aria-label="Main content">
-    <Library />
+    {#if $activeView === 'settings'}
+      <Settings />
+    {:else}
+      <Library />
+    {/if}
   </main>
 </div>
 

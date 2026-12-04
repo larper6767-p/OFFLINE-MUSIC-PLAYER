@@ -1,0 +1,31 @@
+{
+  "id": "amoled",
+  "name": "AMOLED",
+  "colorScheme": "dark",
+  "tokens": {
+    "--bg": "#000000",
+    "--surface": "#08080b",
+    "--surface-2": "#101014",
+    "--surface-hover": "#181822",
+    "--border": "#22222e",
+    "--text": "#f4f4f6",
+    "--text-muted": "#9a9aab",
+    "--accent": "#a78bfa",
+    "--accent-hover": "#c4b5fd",
+    "--accent-text": "#140b2e",
+    "--danger": "#fb7185",
+    "--success": "#4ade80",
+    "--font-ui": "'Segoe UI', system-ui, -apple-system, sans-serif",
+    "--font-mono": "'Cascadia Code', ui-monospace, monospace",
+    "--radius-sm": "6px",
+    "--radius": "10px",
+    "--radius-lg": "16px",
+    "--shadow": "0 10px 30px rgb(0 0 0 / 70%)",
+    "--space-1": "4px",
+    "--space-2": "8px",
+    "--space-3": "12px",
+    "--space-4": "16px",
+    "--space-5": "24px",
+    "--space-6": "32px"
+  }
+}

@@ -24,16 +24,17 @@ It ships with Node and needs no extra global tooling for a personal project.
 
 ### No frontend router (for now)
 
-Milestone 1 has a single screen. A router adds a dependency and URL-sync
-complexity that a desktop app does not need yet. Views will be selected through
-a small Svelte store until navigation genuinely requires more structure.
+Milestone 1 has a single window and a small view store (`library`/`settings`). A
+router adds a dependency and URL-sync complexity that a desktop app does not need
+yet. Views will move to a router only if navigation genuinely requires it.
 
 ### Theme tokens are CSS custom properties from day one
 
 Components only reference `var(--token)`. This makes the milestone 6 theme
 editor a data change rather than a component rewrite, and it prevents colors
-from leaking into markup. Defaults for the dark palette live in `src/app.css`
-until the runtime theme loader is added in phase 2.
+from leaking into markup. The dark values in `src/app.css` remain only as
+pre-hydration fallbacks; `src/lib/themes/dark.json` is the source of truth once
+the app starts.
 
 ### App identity
 
@@ -64,6 +65,36 @@ bundle extension.
 - The default CSP is left unset in development. It should be tightened before
   shipping.
 
+## 2026-12-04 — Theme engine
+
+### Theme JSON shape and validation
+
+A theme is `{ id, name, colorScheme, tokens }`. Tokens are CSS custom property
+names (`--bg`, `--accent`, ...) mapped to non-empty strings, so a theme can be
+applied without a translation layer. All tokens in `REQUIRED_TOKENS` are
+mandatory; extra `--custom` tokens are allowed so newer themes can add tokens
+without breaking old ones. Malformed JSON, wrong types, invalid names, and
+missing required tokens are rejected. Built-ins are parsed at module load; if
+one is broken the app logs it and uses Dark.
+
+`--sidebar-width` and `--content-max-width` are structural layout values, not
+theme tokens. User-configurable layout belongs in the database settings later.
+
+### First-paint theme cache
+
+The selected theme id is mirrored to `localStorage` under
+`offline-music-player.theme` and applied in `src/main.ts` before Svelte mounts.
+SQLite is the source of truth once the settings store lands; the cache only
+prevents a flash of the wrong theme on startup. The cached id is validated, and
+unknown/invalid values fall back to Dark. This is the only localStorage use;
+real settings live in SQLite.
+
+### Theme switcher lives in Settings
+
+There is a real Settings view with a radio-style theme picker and live previews,
+not a temporary debug button. The previews read each theme's tokens, so no
+colors are hard-coded in the component.
+
 ## Planned choices (implemented in later phases, recorded here early)
 
 ### SQLite through `rusqlite` with the `bundled` feature
@@ -73,12 +104,13 @@ there is no dependency on a system SQLite installation. `sqlx` would add an
 async runtime and query macro machinery that this app does not need. Database
 work runs in `spawn_blocking` so commands never stall the UI.
 
-### Numbered migrations with `PRAGMA user_version`
+### Numbered migrations with a `schema_migrations` table
 
 Migrations are `.sql` files under `src-tauri/src/db/migrations/`, applied in
-order inside a transaction. A small runner using `user_version` avoids adding a
-migration crate and keeps the rules ("never edit an applied migration") visible
-in the repository.
+order inside a transaction. A small `schema_migrations` table records the
+applied version, which makes the history inspectable with plain SQL and avoids
+adding a migration crate. The rules ("never edit an applied migration", one
+transaction per migration) stay visible in the repository.
 
 ### Settings are key/value rows in SQLite
 

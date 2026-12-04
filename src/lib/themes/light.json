@@ -1,0 +1,31 @@
+{
+  "id": "light",
+  "name": "Light",
+  "colorScheme": "light",
+  "tokens": {
+    "--bg": "#f5f5f8",
+    "--surface": "#ffffff",
+    "--surface-2": "#eeeef4",
+    "--surface-hover": "#e4e4ee",
+    "--border": "#d8d8e3",
+    "--text": "#1b1b24",
+    "--text-muted": "#62627a",
+    "--accent": "#6d28d9",
+    "--accent-hover": "#5b21b6",
+    "--accent-text": "#ffffff",
+    "--danger": "#dc2626",
+    "--success": "#15803d",
+    "--font-ui": "'Segoe UI', system-ui, -apple-system, sans-serif",
+    "--font-mono": "'Cascadia Code', ui-monospace, monospace",
+    "--radius-sm": "6px",
+    "--radius": "10px",
+    "--radius-lg": "16px",
+    "--shadow": "0 10px 30px rgb(24 24 40 / 12%)",
+    "--space-1": "4px",
+    "--space-2": "8px",
+    "--space-3": "12px",
+    "--space-4": "16px",
+    "--space-5": "24px",
+    "--space-6": "32px"
+  }
+}

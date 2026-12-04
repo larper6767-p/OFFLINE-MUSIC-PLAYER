@@ -1,10 +1,17 @@
 <script lang="ts">
-  const navigation = [
-    { label: 'Library', available: true },
-    { label: 'Artists', available: false },
-    { label: 'Albums', available: false },
-    { label: 'Playlists', available: false },
-  ] as const;
+  import { activeView, showView, type ViewId } from '../stores/view';
+
+  interface NavigationItem {
+    label: string;
+    view: ViewId;
+  }
+
+  const navigation: NavigationItem[] = [
+    { label: 'Library', view: 'library' },
+    { label: 'Settings', view: 'settings' },
+  ];
+
+  const comingSoon = ['Artists', 'Albums', 'Playlists'] as const;
 </script>
 
 <aside class="sidebar">
@@ -22,16 +29,24 @@
     <span class="brand-name">Offline Music</span>
   </div>
 
-  <nav class="nav" aria-label="Library sections">
-    {#each navigation as item (item.label)}
-      {#if item.available}
-        <button class="nav-item is-active" type="button" aria-current="page">{item.label}</button>
-      {:else}
-        <span class="nav-item is-disabled" aria-disabled="true">
-          {item.label}
-          <span class="soon">soon</span>
-        </span>
-      {/if}
+  <nav class="nav" aria-label="Main sections">
+    {#each navigation as item (item.view)}
+      <button
+        class="nav-item"
+        class:is-active={$activeView === item.view}
+        type="button"
+        aria-current={$activeView === item.view ? 'page' : undefined}
+        onclick={() => showView(item.view)}
+      >
+        {item.label}
+      </button>
+    {/each}
+
+    {#each comingSoon as item (item)}
+      <span class="nav-item is-disabled" aria-disabled="true">
+        {item}
+        <span class="soon">soon</span>
+      </span>
     {/each}
   </nav>
 

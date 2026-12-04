@@ -1,0 +1,31 @@
+{
+  "id": "dark",
+  "name": "Dark",
+  "colorScheme": "dark",
+  "tokens": {
+    "--bg": "#101014",
+    "--surface": "#17171d",
+    "--surface-2": "#1f1f27",
+    "--surface-hover": "#262631",
+    "--border": "#2c2c37",
+    "--text": "#ececf1",
+    "--text-muted": "#9a9aa8",
+    "--accent": "#8b5cf6",
+    "--accent-hover": "#a78bfa",
+    "--accent-text": "#ffffff",
+    "--danger": "#f87171",
+    "--success": "#4ade80",
+    "--font-ui": "'Segoe UI', system-ui, -apple-system, sans-serif",
+    "--font-mono": "'Cascadia Code', ui-monospace, monospace",
+    "--radius-sm": "6px",
+    "--radius": "10px",
+    "--radius-lg": "16px",
+    "--shadow": "0 10px 30px rgb(0 0 0 / 35%)",
+    "--space-1": "4px",
+    "--space-2": "8px",
+    "--space-3": "12px",
+    "--space-4": "16px",
+    "--space-5": "24px",
+    "--space-6": "32px"
+  }
+}
