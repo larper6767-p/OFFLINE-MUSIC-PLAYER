@@ -1,8 +1,14 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import Sidebar from './lib/components/Sidebar.svelte';
   import Library from './lib/views/Library.svelte';
   import Settings from './lib/views/Settings.svelte';
   import { activeView } from './lib/stores/view';
+  import { initializeTheme } from './lib/stores/theme';
+
+  onMount(() => {
+    void initializeTheme();
+  });
 </script>
 
 <div class="app">

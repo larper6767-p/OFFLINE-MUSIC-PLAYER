@@ -31,7 +31,7 @@
             name="theme"
             value={option.id}
             checked={$activeTheme.id === option.id}
-            onchange={() => selectTheme(option.id)}
+            onchange={() => void selectTheme(option.id)}
           />
 
           <span class="theme-preview" style:background={option.theme.tokens['--surface']}>

@@ -84,39 +84,68 @@ theme tokens. User-configurable layout belongs in the database settings later.
 
 The selected theme id is mirrored to `localStorage` under
 `offline-music-player.theme` and applied in `src/main.ts` before Svelte mounts.
-SQLite is the source of truth once the settings store lands; the cache only
-prevents a flash of the wrong theme on startup. The cached id is validated, and
-unknown/invalid values fall back to Dark. This is the only localStorage use;
-real settings live in SQLite.
+SQLite is the source of truth; the cache is refreshed whenever the theme is
+read from or saved to SQLite. It only prevents a flash of the wrong theme on
+startup. The cached id is validated, and unknown/invalid values fall back to
+Dark. This is the only localStorage use; real settings live in SQLite.
 
 ### Theme switcher lives in Settings
 
 There is a real Settings view with a radio-style theme picker and live previews,
 not a temporary debug button. The previews read each theme's tokens, so no
-colors are hard-coded in the component.
+colors are hard-coded in the component. Changes are persisted through the
+settings API; a save failure is shown in the panel instead of being ignored.
+
+## 2026-12-04 — SQLite settings
+
+### Database location and connection model
+
+The database is `offline-music-player.db` in Tauri's per-user app data
+directory (`app_data_dir`), created on first launch. A single `rusqlite`
+connection lives behind a `std::sync::Mutex` in managed state. Commands run
+database work through `spawn_blocking` so the UI thread never blocks. A pool or
+async SQLite layer would add dependencies and complexity for a single-user app
+with one writer; it can be introduced when scanner load makes it worthwhile.
+
+### Migrations
+
+Migrations are numbered `.sql` files embedded with `include_str!`; adding one
+means adding a file and an entry to the static list, so it cannot be skipped at
+runtime. `schema_migrations` records the applied version, name, and timestamp.
+Each migration runs inside a transaction, and an already-applied version is
+skipped. If the database contains a version newer than this build, startup
+fails instead of running old code against a newer schema. Tests cover a fresh
+database, an idempotent re-run, and the newer-schema guard.
+
+### Settings commands and validation
+
+`get_setting`/`set_setting` are generic key/value commands, but the command
+layer enforces an allowlist (`theme`, `music_folder`), non-empty values, and
+valid theme ids. SQL stays in `db::queries`; commands only validate and
+delegate. This keeps the IPC surface small without letting the frontend write
+arbitrary keys.
+
+### Theme persistence and the first-paint cache
+
+SQLite is the source of truth. On startup the app applies the cached theme
+immediately, then reads the DB and reconciles: a valid saved theme wins and
+refreshes the cache; a missing value persists the cached choice; an invalid
+value falls back to the cache and is repaired. Theme changes are applied
+optimistically and saved through `lib/api`; a failed save is reported in
+Settings instead of being silently lost. The cache only prevents a flash of the
+wrong theme; it is not a second settings store.
+
+### Phase 2 dependencies
+
+- `rusqlite` with `bundled`: chosen in the project spec; compiles SQLite into
+  the app so there is no system SQLite dependency.
+- `thiserror`: one serializable `AppError` type, as required by `CLAUDE.md`.
+- `serde`: `AppError` implements `Serialize` for Tauri IPC. It was already in
+  the dependency tree; this makes the direct use explicit.
+- `@tauri-apps/api`: the official `invoke` client, imported only by
+  `src/lib/api/`.
 
 ## Planned choices (implemented in later phases, recorded here early)
-
-### SQLite through `rusqlite` with the `bundled` feature
-
-Synchronous, small, and the bundled feature compiles SQLite into the app, so
-there is no dependency on a system SQLite installation. `sqlx` would add an
-async runtime and query macro machinery that this app does not need. Database
-work runs in `spawn_blocking` so commands never stall the UI.
-
-### Numbered migrations with a `schema_migrations` table
-
-Migrations are `.sql` files under `src-tauri/src/db/migrations/`, applied in
-order inside a transaction. A small `schema_migrations` table records the
-applied version, which makes the history inspectable with plain SQL and avoids
-adding a migration crate. The rules ("never edit an applied migration", one
-transaction per migration) stay visible in the repository.
-
-### Settings are key/value rows in SQLite
-
-The `settings` table stores both the chosen music folder and the active theme.
-A generic `get_setting`/`set_setting` command pair keeps the command surface
-small; validation stays in the command layer, and SQL stays in `db::queries`.
 
 ### Folder picking goes through `lib/api`
 
