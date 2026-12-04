@@ -1,4 +1,5 @@
 use std::{
+    collections::{HashMap, HashSet},
     fs,
     path::Path,
     sync::{Mutex, MutexGuard},
@@ -7,8 +8,9 @@ use std::{
 
 use rusqlite::Connection;
 
-use super::{migrations, queries};
+use super::{migrations, queries, tracks};
 use crate::error::AppError;
+use tracks::{TrackFileState, TrackIngest, TrackRow, TrackSort};
 
 pub struct Database {
     connection: Mutex<Connection>,
@@ -49,6 +51,51 @@ impl Database {
     pub fn set_setting(&self, key: &str, value: &str) -> Result<(), AppError> {
         let connection = self.lock()?;
         queries::set_setting(&connection, key, value)
+    }
+
+    pub fn get_tracks(
+        &self,
+        query: &str,
+        sort: TrackSort,
+        offset: i64,
+        limit: i64,
+    ) -> Result<Vec<TrackRow>, AppError> {
+        let connection = self.lock()?;
+        tracks::get_tracks(&connection, query, sort, offset, limit)
+    }
+
+    pub fn get_track_count(&self, query: &str) -> Result<i64, AppError> {
+        let connection = self.lock()?;
+        tracks::get_track_count(&connection, query)
+    }
+
+    pub fn track_file_states(&self) -> Result<HashMap<String, TrackFileState>, AppError> {
+        let connection = self.lock()?;
+        tracks::track_file_states(&connection)
+    }
+
+    pub fn upsert_tracks(&self, ingests: &[TrackIngest]) -> Result<(usize, usize), AppError> {
+        let mut connection = self.lock()?;
+        tracks::upsert_tracks(&mut connection, ingests)
+    }
+
+    pub fn remove_missing_tracks(&self, seen: &HashSet<String>) -> Result<usize, AppError> {
+        let mut connection = self.lock()?;
+        tracks::remove_missing_tracks(&mut connection, seen)
+    }
+
+    #[cfg(test)]
+    pub fn track_count(&self) -> Result<i64, AppError> {
+        self.get_track_count("")
+    }
+
+    #[cfg(test)]
+    pub fn with_connection<T>(
+        &self,
+        operation: impl FnOnce(&Connection) -> Result<T, AppError>,
+    ) -> Result<T, AppError> {
+        let connection = self.lock()?;
+        operation(&connection)
     }
 
     fn lock(&self) -> Result<MutexGuard<'_, Connection>, AppError> {
