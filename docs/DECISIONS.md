@@ -60,8 +60,8 @@ bundle extension.
 
 ### Security posture
 
-- Tauri capabilities stay minimal: `core:default` only in milestone 1.
-- Dialog permissions will be added only when the folder picker lands.
+- Tauri capabilities stay minimal: `core:default` plus `dialog:allow-open` for
+  the folder picker. No `fs:` permissions or scopes are granted to the webview.
 - The default CSP is left unset in development. It should be tightened before
   shipping.
 
@@ -144,13 +144,35 @@ wrong theme; it is not a second settings store.
   the dependency tree; this makes the direct use explicit.
 - `@tauri-apps/api`: the official `invoke` client, imported only by
   `src/lib/api/`.
+- `tauri-plugin-dialog` + `@tauri-apps/plugin-dialog`: the official native
+  folder picker. The JavaScript half is imported only by
+  `src/lib/api/folders.ts`; the capability grants only `dialog:allow-open`.
+
+## 2026-12-04 — Folder picker
+
+### Native dialog behind `lib/api`
+
+The picker uses the official Tauri dialog plugin. The plugin is registered in
+Rust, and `@tauri-apps/plugin-dialog` is imported only by
+`src/lib/api/folders.ts`; components and stores call that wrapper. The selected
+path is persisted through the existing thin `set_setting` command, so no
+component or store touches `invoke()` or a plugin API directly.
+
+### No webview filesystem scope
+
+The capability adds only `dialog:allow-open`. No `fs:` permission or scope is
+granted to the webview; until the scanner lands the folder is only stored.
+Future scanning reads files from Rust, where filesystem access is deliberate
+and testable, instead of broadening webview permissions.
+
+### Picker and persistence failure handling
+
+Cancelling the dialog is a no-op. The store shows a notice if the dialog or the
+database write fails, and it only updates the displayed folder after the save
+succeeds. The button is disabled while the dialog is open, and startup loading
+does not overwrite a selection made while it was in flight.
 
 ## Planned choices (implemented in later phases, recorded here early)
-
-### Folder picking goes through `lib/api`
-
-`@tauri-apps/plugin-dialog` is imported only by `src/lib/api/`. Components and
-stores never call plugin APIs or `invoke()` directly.
 
 ### Playback and downloads are interfaces
 

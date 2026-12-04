@@ -15,4 +15,5 @@ tauri-build = { version = "2", features = [] }
 rusqlite = { version = "0.43.0", features = ["bundled"], default-features = false }
 serde = "1.0.229"
 tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2.9.0"
 thiserror = "2.0.21"

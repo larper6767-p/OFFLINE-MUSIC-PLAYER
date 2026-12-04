@@ -1,4 +1,10 @@
 <script lang="ts">
+  import {
+    chooseMusicFolder,
+    folderNotice,
+    isPickingFolder,
+    musicFolder,
+  } from '../stores/settings';
   import { activeTheme, selectTheme, themeNotice } from '../stores/theme';
   import { THEME_OPTIONS } from '../themes/loader';
 </script>
@@ -55,6 +61,41 @@
     <p class="hint">
       Themes are validated when loaded. If one is broken, the player falls back to Dark.
     </p>
+  </section>
+
+  <section class="panel" aria-labelledby="library-heading">
+    <div class="panel-heading">
+      <div>
+        <h2 id="library-heading">Music library</h2>
+        <p>Choose the folder the player scans. This is stored locally.</p>
+      </div>
+    </div>
+
+    {#if $folderNotice}
+      <p class="notice" role="status">{$folderNotice}</p>
+    {/if}
+
+    <div class="folder-row">
+      <div class="folder-value">
+        <span class="folder-label">Folder</span>
+        {#if $musicFolder}
+          <code class="folder-path" title={$musicFolder}>{$musicFolder}</code>
+        {:else}
+          <span class="folder-empty">No folder selected yet.</span>
+        {/if}
+      </div>
+
+      <button
+        class="folder-button"
+        type="button"
+        onclick={() => void chooseMusicFolder()}
+        disabled={$isPickingFolder}
+      >
+        {$isPickingFolder ? 'Choosing…' : $musicFolder ? 'Change folder' : 'Choose folder'}
+      </button>
+    </div>
+
+    <p class="hint">The scanner arrives in the next milestone; for now the folder is only saved.</p>
   </section>
 </section>
 
@@ -209,6 +250,69 @@
     color: var(--text-muted);
     font-size: 12px;
     text-transform: capitalize;
+  }
+
+  .folder-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .folder-value {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+
+  .folder-label {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--text-muted);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .folder-path {
+    display: block;
+    max-width: 100%;
+    padding: var(--space-2) var(--space-3);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .folder-empty {
+    color: var(--text-muted);
+  }
+
+  .folder-button {
+    flex-shrink: 0;
+    padding: var(--space-2) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--accent-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .folder-button:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  .folder-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
   }
 
   .hint {
